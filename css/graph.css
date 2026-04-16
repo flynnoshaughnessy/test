@@ -1,0 +1,153 @@
+/* ─── SVG Canvas ─────────────────────────────────────────────────────────────── */
+.graph-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ─── Nodes ──────────────────────────────────────────────────────────────────── */
+.node { cursor: pointer; }
+
+.node-shadow {
+  fill: rgba(0, 0, 0, 0.35);
+  rx: 12px;
+}
+
+.node-bg {
+  fill: #1e2430;
+  stroke: #30363d;
+  stroke-width: 1.5;
+  rx: 10px;
+  transition: stroke 0.15s, fill 0.15s;
+  filter: drop-shadow(0 2px 6px rgba(0,0,0,0.5));
+}
+
+/* Status-specific node bg tint */
+.node.status-active   .node-bg { fill: #1a2433; }
+.node.status-draft    .node-bg { fill: #221e18; }
+.node.status-review   .node-bg { fill: #221e13; }
+.node.status-deprecated .node-bg { fill: #1a1e24; }
+
+/* Hover */
+.node:hover .node-bg {
+  stroke: #4d5566;
+  filter: drop-shadow(0 0 14px rgba(88, 166, 255, 0.18)) drop-shadow(0 2px 6px rgba(0,0,0,0.5));
+}
+
+/* Selected */
+.node.selected .node-bg {
+  stroke: #58a6ff;
+  stroke-width: 2;
+  filter: drop-shadow(0 0 16px rgba(88, 166, 255, 0.35)) drop-shadow(0 2px 6px rgba(0,0,0,0.5));
+}
+
+/* Edge-source (first click in add-edge mode) */
+.node.edge-source .node-bg {
+  stroke: #f0883e;
+  stroke-width: 2;
+  stroke-dasharray: 5 3;
+}
+
+/* Status stripes */
+.node-stripe { rx: 2px; }
+.node.status-active     .node-stripe { fill: #58a6ff; }
+.node.status-draft      .node-stripe { fill: #f0883e; }
+.node.status-deprecated .node-stripe { fill: #6e7681; }
+.node.status-review     .node-stripe { fill: #d29922; }
+
+/* Node text */
+.node-title {
+  fill: #e6edf3;
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.node-desc {
+  fill: #8b949e;
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 400;
+  pointer-events: none;
+}
+
+.node-status-badge {
+  fill: #4d5566;
+  font-family: 'Inter', sans-serif;
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.node.status-active     .node-status-badge { fill: rgba(88, 166, 255, 0.6); }
+.node.status-draft      .node-status-badge { fill: rgba(240, 136, 62, 0.6); }
+.node.status-review     .node-status-badge { fill: rgba(210, 153, 34, 0.6); }
+.node.status-deprecated .node-status-badge { fill: rgba(110, 118, 129, 0.6); }
+
+.node-owner {
+  fill: #6e7681;
+  font-family: 'Inter', sans-serif;
+  font-size: 9.5px;
+  font-style: italic;
+  pointer-events: none;
+}
+
+.node-drill-dot {
+  fill: #4d5566;
+  font-size: 9px;
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+.node:hover .node-drill-dot {
+  fill: var(--accent-active, #58a6ff);
+  opacity: 1;
+}
+
+/* ─── Edges ──────────────────────────────────────────────────────────────────── */
+.edge { cursor: default; }
+
+.edge-path {
+  fill: none;
+  stroke: #30363d;
+  stroke-width: 1.5;
+  transition: stroke 0.15s;
+}
+
+.edge:hover .edge-path {
+  stroke: #58a6ff;
+  stroke-width: 2;
+}
+
+.edge:hover .edge-path {
+  marker-end: url(#arrowhead-active) !important;
+}
+
+/* Arrow markers (fill set inline via JS) */
+.arrow-head { fill: #4d5566; }
+.arrow-head-hover { fill: #58a6ff; }
+
+/* Edge labels */
+.edge-label {
+  fill: #6e7681;
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 400;
+  paint-order: stroke;
+  stroke: #0d1117;
+  stroke-width: 4px;
+  pointer-events: none;
+}
+
+.edge:hover .edge-label { fill: #8b949e; }
+
+/* Temporary edge line (add-edge mode) */
+.temp-edge {
+  stroke: #f0883e;
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+  pointer-events: none;
+}

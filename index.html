@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Process Knowledge Map</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Prism.js — syntax highlighting -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+
+  <!-- App styles (order matters) -->
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/graph.css">
+  <link rel="stylesheet" href="css/panel.css">
+</head>
+
+<body>
+<div id="app">
+
+  <!-- ── Toolbar ─────────────────────────────────────────────────────────── -->
+  <header id="toolbar">
+    <div class="toolbar-brand">
+      <div class="toolbar-logo">PK</div>
+      <span class="toolbar-title">Process Knowledge Map</span>
+    </div>
+
+    <div class="toolbar-divider"></div>
+
+    <!-- Graph interaction buttons -->
+    <button class="btn-toolbar" id="btn-add-node" title="Add a process node (N)">
+      <span class="btn-icon-char">＋</span> Process
+    </button>
+    <button class="btn-toolbar" id="btn-add-edge" title="Connect two processes (E)">
+      <span class="btn-icon-char">→</span> Connect
+    </button>
+
+    <div class="toolbar-divider"></div>
+
+    <!-- Excel import/export -->
+    <button class="btn-toolbar" id="btn-download-template" title="Download Excel template for bulk upload">
+      <span class="btn-icon-char">⬇</span> Template
+    </button>
+    <button class="btn-toolbar" id="btn-import-excel" title="Import processes from Excel (.xlsx)">
+      <span class="btn-icon-char">⬆</span> Import Excel
+    </button>
+
+    <div class="toolbar-divider"></div>
+
+    <!-- Data export -->
+    <button class="btn-toolbar" id="btn-export" title="Export all data as JSON">
+      <span class="btn-icon-char">↗</span> Export JSON
+    </button>
+
+    <div class="toolbar-spacer"></div>
+
+    <!-- Zoom fit -->
+    <button class="btn-toolbar-icon" id="btn-zoom-fit" title="Zoom to fit (F)">⊡</button>
+  </header>
+
+  <!-- ── Breadcrumb navigation ─────────────────────────────────────────────── -->
+  <nav id="breadcrumb" aria-label="Graph navigation"></nav>
+
+  <!-- ── Main workspace ───────────────────────────────────────────────────── -->
+  <main id="workspace">
+
+    <!-- D3 graph canvas -->
+    <div id="canvas-container" aria-label="Process knowledge map canvas"></div>
+
+    <!-- ── Node editor panel ─────────────────────────────────────────────── -->
+    <aside id="editor-panel" aria-label="Process editor">
+      <div id="editor-header">
+        <h3>Process Details</h3>
+        <button class="btn-icon" id="btn-close-editor" title="Close editor (Esc)">✕</button>
+      </div>
+
+      <div id="editor-body">
+        <!-- Title -->
+        <div class="field-group">
+          <label for="field-title">Title</label>
+          <input type="text" id="field-title" class="field-input" placeholder="Process name…" autocomplete="off">
+        </div>
+
+        <!-- Description -->
+        <div class="field-group">
+          <label for="field-description">Description</label>
+          <textarea id="field-description" class="field-textarea" rows="2" placeholder="One-line summary…"></textarea>
+        </div>
+
+        <!-- Status + Owner row -->
+        <div class="field-row">
+          <div class="field-group">
+            <label for="field-status">Status</label>
+            <select id="field-status" class="field-select">
+              <option value="active">Active</option>
+              <option value="draft" selected>Draft</option>
+              <option value="review">Review</option>
+              <option value="deprecated">Deprecated</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="field-owner">Owner</label>
+            <input type="text" id="field-owner" class="field-input" placeholder="Name or team…" autocomplete="off">
+          </div>
+        </div>
+
+        <!-- Tags -->
+        <div class="field-group">
+          <label>Tags</label>
+          <div id="tags-container" class="tags-container">
+            <input type="text" id="field-tags-input" placeholder="Add tag, press Enter…" autocomplete="off">
+          </div>
+        </div>
+
+        <!-- Notes (markdown) -->
+        <div class="field-group">
+          <label>
+            Notes
+            <div class="preview-toggle" role="group" aria-label="Note editing mode">
+              <button class="toggle-btn active" id="btn-edit-mode" title="Edit markdown">Edit</button>
+              <button class="toggle-btn" id="btn-preview-mode" title="Preview rendered markdown">Preview</button>
+            </div>
+          </label>
+          <textarea id="field-notes" class="field-textarea field-notes-ta" rows="8"
+            placeholder="# Markdown supported&#10;&#10;Add detailed notes, links, checklists…"></textarea>
+          <div id="notes-preview" class="markdown-preview" style="display:none"></div>
+        </div>
+
+        <!-- Snippets section -->
+        <div class="section-divider"></div>
+        <div class="section-header">
+          <span>Code Snippets</span>
+          <button class="btn-secondary btn-sm" id="btn-add-snippet" title="Add a code snippet">+ Add Snippet</button>
+        </div>
+        <div id="snippets-container"></div>
+
+        <!-- Attachments section -->
+        <div class="section-divider"></div>
+        <div class="section-header">
+          <span>Attachments</span>
+          <label class="btn-file-label" title="Attach files (PDF, images, docs — max 4 MB each)">
+            + Attach File
+            <input type="file" id="file-input" multiple
+              accept=".pdf,.png,.jpg,.jpeg,.gif,.svg,.webp,.doc,.docx,.xls,.xlsx,.txt,.csv,.zip"
+              style="display:none">
+          </label>
+        </div>
+        <div id="attachments-container"></div>
+
+        <!-- Bottom padding for scroll comfort -->
+        <div style="height: 12px"></div>
+      </div><!-- /editor-body -->
+
+      <div id="editor-footer">
+        <button class="btn-danger" id="btn-delete-node">Delete Process</button>
+        <div class="footer-right">
+          <button class="btn-secondary" id="btn-cancel-node">Cancel</button>
+          <button class="btn-primary" id="btn-save-node">Save</button>
+        </div>
+      </div>
+    </aside><!-- /editor-panel -->
+
+  </main><!-- /workspace -->
+
+</div><!-- /app -->
+
+<!-- ── Mode hint tooltip ────────────────────────────────────────────────────── -->
+<div id="mode-hint" role="status" aria-live="polite"></div>
+
+<!-- ── Delete confirm modal ─────────────────────────────────────────────────── -->
+<div id="confirm-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+  <div class="modal-content">
+    <h3 id="confirm-modal-title">Delete Process?</h3>
+    <p>This will permanently remove the process, all its connections, and its entire sub-map. This cannot be undone.</p>
+    <div class="modal-actions">
+      <button class="btn-secondary" id="btn-cancel-delete">Cancel</button>
+      <button class="btn-danger" id="btn-confirm-delete">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Import result modal ───────────────────────────────────────────────────── -->
+<div id="import-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="import-modal-title">
+  <div class="modal-content">
+    <h3 id="import-modal-title">Import Complete</h3>
+    <p id="import-summary"></p>
+    <div id="import-errors"></div>
+    <div class="modal-actions">
+      <button class="btn-primary" id="btn-close-import-modal">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Hidden inputs ─────────────────────────────────────────────────────────── -->
+<input type="file" id="excel-import-input" accept=".xlsx,.xls" style="display:none" aria-hidden="true">
+
+<!-- ════════════════════════════════════════════════════════════════════════════
+     Scripts — load order is critical (no bundler):
+     1. CDN libraries
+     2. Storage (no dependencies)
+     3. Utilities (depend only on CDN globals)
+     4. Editor (depends on utilities + Bus)
+     5. Graph (depends on d3 + Bus/AppState)
+     6. App (creates Bus + AppState, wires everything)
+═════════════════════════════════════════════════════════════════════════════ -->
+
+<!-- CDN libraries -->
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>
+  // Configure Prism autoloader to find language grammars from CDN
+  if (typeof Prism !== 'undefined' && Prism.plugins && Prism.plugins.autoloader) {
+    Prism.plugins.autoloader.languages_path =
+      'https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/';
+  }
+</script>
+
+<!-- App modules -->
+<script src="js/storage.js"></script>
+<script src="js/markdown.js"></script>
+<script src="js/snippets.js"></script>
+<script src="js/attachments.js"></script>
+<script src="js/excel.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/graph.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>
